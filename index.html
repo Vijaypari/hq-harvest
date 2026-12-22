@@ -121,7 +121,7 @@
       const opts=priceOptions(p);const first=opts[0];
       return `<article class="product" data-id="${safe(p.id)}"><div class="photo">${p.image?`<img src="${safe(p.image)}" alt="${safe(p.en)}" loading="lazy" onerror="this.outerHTML='<span class=&quot;emoji&quot;>${safe(p.emoji)}</span>'">`:`<span class="emoji">${safe(p.emoji)}</span>`}</div><div class="pbody"><div class="pname">${safe(p.en)}${p.hi?`<small>${safe(p.hi)}</small>`:""}</div><div class="price" id="price-${i}">${first?"₹"+money(first.price):"Currently unavailable"}</div><div class="buyrow"><select aria-label="Choose quantity" ${opts.length?"":"disabled"}>${opts.map(o=>`<option value="${safe(o.key)}" data-price="${o.price}">${safe(o.label)} — ₹${money(o.price)}</option>`).join("")}</select><button class="add" ${opts.length?"":"disabled"} data-index="${i}">Add +</button></div></div></article>`;
     }).join(""):'<div class="empty">No matching products found. Try another search.</div>';
-    $("products").querySelectorAll(".add").forEach(btn=>btn.addEventListener("click",()=>addToCart(list[Number(btn.dataset.index)],btn.closest(".product").querySelector("select"))));
+    $("products").querySelectorAll(".buyrow select").forEach((sel,i)=>sel.addEventListener("change",()=>{const p=$("price-"+i);if(p&&sel.selectedOptions[0])p.textContent="₹"+money(sel.selectedOptions[0].dataset.price)}));
   }
   function addToCart(p,select){const opt=priceOptions(p).find(o=>o.key===select.value);if(!opt)return;const key=p.id+"|"+opt.key;const old=cart.get(key);cart.set(key,{productId:p.id,name:p.en,category:p.category,unitType:p.unitType,priceKey:opt.key,unitLabel:opt.label,unitPrice:opt.price,quantity:(old?.quantity||0)+1});updateCart();toast(p.en+" added to cart")}
   function updateCart(){

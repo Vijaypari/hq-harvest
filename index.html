@@ -105,7 +105,7 @@
     });
   }
   function normalizeProduct(p){
-    const opts=Array.isArray(p.options)?p.options:[];
+    const opts=Array.isArray(p.priceOptions)?p.priceOptions:(Array.isArray(p.options)?p.options:[]);
     return {...p, id:String(p.ProductID??p.productId??p.id??""), en:String(p.NameEN??p.nameEN??p.name??""), hi:String(p.NameHI??p.nameHI??""), category:String(p.Category??p.category??"Vegetables"), unitType:String(p.UnitType??p.unitType??"weight"), image:String(p.Image??p.image??""), emoji:String(p.Emoji??p.emoji??"🥬"), options:opts.map(o=>({key:String(o.key??o.priceKey??""),label:String(o.label??o.unitLabel??o.key??""),price:Number(o.price??o.unitPrice??0)})).filter(o=>o.key&&o.price>0)}
   }
   function priceOptions(p){
@@ -151,7 +151,7 @@
     if(!name||!/^[6-9]\d{9}$/.test(phone)||!society||!flat){toast("Please enter name, valid 10-digit mobile, society and flat number.");return}
     if(!items.length){toast("Your cart is empty.");return}
     const total=items.reduce((a,x)=>a+x.quantity*x.unitPrice,0);
-    const payload={name,phone,society,flat,note,items:items.map(x=>({productId:x.productId,priceKey:x.priceKey,quantity:x.quantity,unitLabel:x.unitLabel,unitPrice:x.unitPrice})),total};
+    const payload={name,phone,society,flat,note,items:items.map(x=>({productId:x.productId,priceKey:x.priceKey,count:x.quantity,quantity:x.quantity,unitLabel:x.unitLabel,unitPrice:x.unitPrice})),total};
     const btn=$("placeOrder");btn.disabled=true;btn.textContent="Submitting…";
     try{
       const result=await jsonp({action:"placeOrder",payload:JSON.stringify(payload)});
